@@ -1,0 +1,1043 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>רצף — מעקב הרגלים</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700;900&family=Rubik:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<meta name="theme-color" content="#0F1620">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="רצף">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230F1620'/%3E%3Ccircle cx='50' cy='50' r='30' fill='none' stroke='%234C8DDB' stroke-width='8'/%3E%3Ccircle cx='50' cy='50' r='30' fill='none' stroke='%234FC4C4' stroke-width='8' stroke-dasharray='120 200' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230F1620'/%3E%3Ccircle cx='50' cy='50' r='30' fill='none' stroke='%234C8DDB' stroke-width='8'/%3E%3Ccircle cx='50' cy='50' r='30' fill='none' stroke='%234FC4C4' stroke-width='8' stroke-dasharray='120 200' stroke-linecap='round'/%3E%3C/svg%3E">
+
+<style>
+  :root{
+    --bg: #0F1620;
+    --bg-soft: #17212D;
+    --panel: #1B2632;
+    --line: #2C3A48;
+    --ink: #E7ECF1;
+    --ink-soft: #8FA1B3;
+    --navy: #4C8DDB;
+    --navy-hover: #699FE0;
+    --navy-dark: #B7D0F0;
+    --radius: 16px;
+    --shadow: 0 4px 20px rgba(0,0,0,0.35);
+  }
+  *{box-sizing:border-box;}
+  html,body{height:100%;}
+  body{
+    margin:0;
+    background: var(--bg);
+    background-image: radial-gradient(circle at 1px 1px, rgba(255,255,255,0.035) 1px, transparent 0);
+    background-size: 22px 22px;
+    color: var(--ink);
+    font-family:'Rubik',sans-serif;
+    -webkit-font-smoothing: antialiased;
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  @media (prefers-reduced-motion: reduce){ *{ animation-duration:.01ms !important; transition-duration:.01ms !important; } }
+
+  .wrap{ max-width: 900px; margin: 0 auto; padding: 28px 20px 60px; }
+
+  .hero{ padding: 4px 4px 22px; }
+  .hero-row{ display:flex; align-items:flex-start; justify-content:space-between; gap:12px; }
+  .settings-btn{
+    background:var(--panel); border:1px solid var(--line); border-radius:12px;
+    width:40px; height:40px; font-size:18px; cursor:pointer; color:var(--ink);
+    display:flex; align-items:center; justify-content:center; flex-shrink:0; margin-top:4px;
+  }
+  .settings-btn:hover{ background:var(--bg-soft); }
+  .hero-btns{ display:flex; gap:8px; }
+  .hero-eyebrow{ font-size:11.5px; letter-spacing:1.5px; color:var(--ink-soft); text-transform:uppercase; font-weight:600; margin-bottom:6px; }
+  .hero-title{ font-family:'Frank Ruhl Libre',serif; font-weight:700; font-size:30px; color:var(--navy-dark); line-height:1.15; }
+  .hero-title .accent{ font-style:italic; color:#4FC4C4; cursor:pointer; border-bottom:1px dashed transparent; }
+  .hero-title .accent:hover{ border-bottom-color:#4FC4C4; }
+  .hero-date{ font-size:13.5px; color:var(--ink-soft); margin-top:6px; }
+
+  .stat-row{ display:grid; grid-template-columns: repeat(3,1fr); gap:14px; margin-bottom: 26px; }
+  .stat-card{
+    background:var(--panel); border-radius:var(--radius); box-shadow:var(--shadow);
+    padding:16px 18px; text-align:center;
+  }
+  .stat-num{ font-family:'Frank Ruhl Libre',serif; font-weight:700; font-size:28px; color:var(--navy-dark); }
+  .stat-label{ font-size:11.5px; color:var(--ink-soft); margin-top:2px; }
+
+  .section-head{ display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; }
+  .section-title{ font-family:'Frank Ruhl Libre',serif; font-size:19px; font-weight:700; color:var(--navy-dark); }
+  .add-btn{
+    background:var(--navy); color:#fff; border:none; border-radius:999px;
+    padding:10px 18px; font-family:'Rubik',sans-serif; font-size:14px; font-weight:600;
+    cursor:pointer; display:flex; align-items:center; gap:6px; box-shadow:var(--shadow);
+    transition: background .15s ease, transform .15s ease;
+  }
+  .add-btn:hover{ background:var(--navy-hover); transform:translateY(-1px); }
+  .btn-group{ display:flex; gap:8px; flex-wrap:wrap; }
+  .secondary-btn{ background:var(--bg-soft); color:var(--ink); border:1px solid var(--line); }
+  .secondary-btn:hover{ background:var(--panel); }
+
+  .library-modal{ max-width:440px; max-height:80vh; overflow-y:auto; }
+  .library-list{ display:flex; flex-direction:column; gap:8px; }
+  .library-item{
+    display:flex; align-items:center; justify-content:space-between; gap:10px;
+    background:var(--bg-soft); border-radius:10px; padding:10px 14px;
+  }
+  .library-item span{ font-size:13.5px; }
+  .library-cat{
+    font-family:'Frank Ruhl Libre',serif; font-weight:700; font-size:14px; color:var(--navy-dark);
+    margin:14px 0 4px; padding-bottom:4px; border-bottom:1px solid var(--line);
+  }
+  .library-cat:first-child{ margin-top:0; }
+  .library-add{
+    background:var(--navy); color:#fff; border:none; border-radius:50%;
+    width:28px; height:28px; font-size:16px; cursor:pointer; flex-shrink:0;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .library-add:hover{ background:var(--navy-hover); }
+  .library-add.added{ background:#5FC08A; }
+
+  .habits-grid{ display:grid; grid-template-columns: repeat(auto-fill, minmax(230px,1fr)); gap:16px; }
+  .habit-card{
+    background:var(--panel); border-radius:var(--radius); box-shadow:var(--shadow);
+    padding:18px; display:flex; flex-direction:column; gap:12px;
+    transition: transform .2s ease, box-shadow .2s ease, opacity .2s ease;
+  }
+  .habit-card:hover{ transform:translateY(-3px); box-shadow:0 10px 28px rgba(0,0,0,0.4); }
+  .habit-card.dragging{ opacity:.4; }
+  .habit-card.drag-over{ outline:2px dashed var(--navy); outline-offset:2px; }
+  .habit-top{ display:flex; align-items:center; justify-content:space-between; }
+  .habit-name{ font-size:15px; font-weight:600; display:flex; align-items:center; gap:8px; }
+  .habit-dot{ width:9px; height:9px; border-radius:50%; flex-shrink:0; }
+  .habit-edit{ background:none; border:none; color:var(--ink-soft); cursor:pointer; font-size:15px; padding:2px 4px; }
+  .habit-edit:hover{ color:var(--ink); }
+  .habit-top-btns{ display:flex; gap:2px; }
+  .drag-handle{ cursor:grab; color:var(--ink-soft); font-size:14px; margin-left:2px; }
+
+  .habit-mid{ display:flex; align-items:center; gap:16px; }
+  .habit-ring-wrap{ position:relative; width:76px; height:76px; flex-shrink:0; }
+  .habit-ring-svg{ transform: rotate(-90deg); }
+  .habit-ring-bg{ fill:none; stroke:var(--bg-soft); stroke-width:8; }
+  .habit-ring-fg{ fill:none; stroke-width:8; stroke-linecap:round; transition: stroke-dasharray 1s cubic-bezier(.22,.9,.3,1); }
+  .habit-ring-label{ position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+  .habit-streak-num{ font-family:'Frank Ruhl Libre',serif; font-weight:700; font-size:20px; color:var(--navy-dark); }
+  .habit-streak-cap{ font-size:9px; color:var(--ink-soft); }
+
+  .habit-week{ display:flex; gap:5px; flex:1; justify-content:center; }
+  .week-dot{ width:16px; height:16px; border-radius:5px; background:var(--bg-soft); border:1px solid var(--line); }
+  .week-dot.done{ border-color:transparent; }
+
+  .habit-check{
+    border:none; border-radius:12px; padding:10px; font-family:'Rubik',sans-serif;
+    font-size:14px; font-weight:600; cursor:pointer; background:var(--bg-soft); color:var(--ink);
+    transition: background .15s ease, color .15s ease;
+  }
+  .habit-check.checked{ background:var(--navy); color:#fff; }
+  .habit-check:hover{ filter:brightness(1.1); }
+
+  .routine-steps{ display:flex; flex-direction:column; gap:6px; }
+  .step-row{
+    display:flex; align-items:center; gap:10px; border:none; border-radius:10px;
+    padding:8px 10px; background:var(--bg-soft); color:var(--ink); cursor:pointer;
+    font-family:'Rubik',sans-serif; font-size:13px; text-align:right; transition: background .15s ease;
+  }
+  .step-row:hover{ filter:brightness(1.1); }
+  .step-row.done{ background:var(--navy); color:#fff; }
+  .step-check{
+    width:20px; height:20px; border-radius:6px; background:rgba(255,255,255,0.12);
+    display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:700; flex-shrink:0;
+  }
+  .step-text{ flex:1; }
+  .habit-reason{ font-size:11.5px; color:var(--ink-soft); margin-top:-6px; }
+  .challenge-done{
+    text-align:center; padding:10px; border-radius:12px; background:rgba(95,192,138,0.16);
+    color:#5FC08A; font-weight:600; font-size:13.5px;
+  }
+
+  .type-select{ display:flex; gap:6px; flex-wrap:wrap; }
+  .type-opt{ min-width: 80px; }
+  .type-opt{
+    flex:1; border:1.5px solid var(--line); border-radius:10px; padding:9px 6px;
+    text-align:center; font-size:12.5px; font-weight:600; cursor:pointer;
+    background:var(--bg-soft); color:var(--ink-soft); font-family:'Rubik',sans-serif;
+  }
+  .type-opt.selected{ background:var(--navy); border-color:var(--navy); color:#fff; }
+  .step-edit-row{ display:flex; align-items:center; gap:6px; margin-bottom:6px; }
+  .step-edit-row input{
+    flex:1; border:1px solid var(--line); border-radius:8px; padding:8px 10px;
+    font-family:'Rubik',sans-serif; font-size:13.5px; color:var(--ink); background:var(--bg-soft);
+  }
+  .step-remove{ background:none; border:none; color:var(--ink-soft); cursor:pointer; font-size:16px; padding:2px 6px; }
+  .step-remove:hover{ color:#D97066; }
+  .add-step-btn{
+    background:none; border:1px dashed var(--line); border-radius:8px; padding:7px 10px;
+    color:var(--ink-soft); font-family:'Rubik',sans-serif; font-size:12.5px; cursor:pointer; width:100%; margin-top:4px;
+  }
+  .add-step-btn:hover{ color:var(--ink); border-color:var(--navy); }
+
+  .empty-state{ text-align:center; color:var(--ink-soft); padding:50px 20px; font-size:14.5px; }
+
+  .overlay{ position:fixed; inset:0; background:rgba(0,0,0,0.55); display:none; align-items:center; justify-content:center; z-index:50; padding:20px; }
+  .overlay.show{ display:flex; }
+  .modal{ background:var(--panel); border-radius:20px; width:100%; max-width:380px; padding:26px 24px 22px; box-shadow:0 20px 60px rgba(0,0,0,0.5); }
+  .modal h3{ font-family:'Frank Ruhl Libre',serif; font-size:20px; margin:0 0 16px; color:var(--navy-dark); }
+  .field{ margin-bottom:14px; }
+  .field label{ display:block; font-size:12.5px; font-weight:600; color:var(--ink-soft); margin-bottom:6px; }
+  .field input{ width:100%; border:1px solid var(--line); border-radius:10px; padding:10px 12px; font-family:'Rubik',sans-serif; font-size:14.5px; color:var(--ink); background:var(--bg-soft); }
+  .field input:focus{ outline:2px solid var(--navy); outline-offset:1px; }
+  .color-select{ display:flex; gap:8px; }
+  .color-opt{ width:32px; height:32px; border-radius:50%; cursor:pointer; border:2px solid transparent; }
+  .color-opt.selected{ border-color:#fff; }
+  .modal-actions{ display:flex; justify-content:space-between; align-items:center; margin-top:18px; }
+  .btn{ border:none; border-radius:999px; padding:10px 20px; font-family:'Rubik',sans-serif; font-size:14px; font-weight:600; cursor:pointer; }
+  .btn-primary{ background:var(--navy); color:#fff; }
+  .btn-primary:hover{ background:var(--navy-hover); }
+  .btn-ghost{ background:none; color:var(--ink-soft); }
+  .btn-ghost:hover{ color:var(--ink); }
+  .btn-delete{ background:none; color:#D97066; }
+  .btn-delete:hover{ text-decoration:underline; }
+
+  .onboard-modal{ text-align:center; }
+  .onboard-logo{ font-family:'Frank Ruhl Libre',serif; font-weight:900; font-size:30px; color:var(--navy-dark); }
+  .onboard-sub{ font-size:13.5px; color:var(--ink-soft); margin:4px 0 18px; }
+  .help-modal{ max-width:420px; max-height:80vh; overflow-y:auto; text-align:right; }
+  .help-section{ margin-bottom:16px; }
+  .help-title{ font-weight:700; font-size:14px; color:var(--navy-dark); margin-bottom:4px; }
+  .help-section p{ font-size:13px; color:var(--ink-soft); margin:0; line-height:1.6; }
+
+  @media (max-width:600px){
+    .habits-grid{ grid-template-columns: 1fr 1fr; }
+    .stat-row{ grid-template-columns: 1fr 1fr 1fr; gap:8px; }
+    .stat-card{ padding:12px 8px; }
+    .stat-num{ font-size:22px; }
+  }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4FC4C4"/>
+      <stop offset="100%" stop-color="#4C8DDB"/>
+    </linearGradient>
+  </defs>
+</svg>
+
+<div class="wrap">
+  <div class="hero-row">
+    <div class="hero" id="hero"></div>
+    <div class="hero-btns">
+      <button class="settings-btn" id="shareBtn" title="שתף מצב לוואטסאפ">📤</button>
+      <button class="settings-btn" id="settingsBtn">⚙️</button>
+    </div>
+  </div>
+  <div class="stat-row" id="statRow"></div>
+  <div class="section-head">
+    <div class="section-title">ההרגלים שלי</div>
+    <div class="btn-group">
+      <button class="add-btn" id="addHabitBtn"><span>＋</span> הרגל חדש</button>
+      <button class="add-btn" id="addChallengeBtn"><span>＋</span> אתגר חדש</button>
+      <button class="add-btn secondary-btn" id="openLibraryBtn"><span>📚</span> מאגר הרגלים</button>
+    </div>
+  </div>
+  <div class="habits-grid" id="habitsGrid"></div>
+
+  <div class="section-head" style="margin-top:30px;">
+    <div class="section-title">🏆 האתגרים שלי</div>
+  </div>
+  <div class="habits-grid" id="challengesGrid"></div>
+</div>
+
+<div class="overlay" id="libraryOverlay">
+  <div class="modal library-modal">
+    <h3>📚 מאגר הרגלים</h3>
+    <p class="onboard-sub">לחץ על ＋ כדי להוסיף הרגל מוכן ישירות לרשימה שלך.</p>
+    <div class="library-list" id="libraryList"></div>
+    <div class="modal-actions" style="justify-content:flex-end;">
+      <button class="btn btn-ghost" id="closeLibraryBtn">סגור</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="helpOverlay">
+  <div class="modal help-modal">
+    <h3>⚙️ הגדרות ועזרה</h3>
+    <div class="help-section">
+      <div class="help-title">מה זה רצף</div>
+      <p>אפליקציה למעקב אחרי הרגלים, שגרות ואתגרים — הכל נשמר במכשיר שלך בלבד.</p>
+    </div>
+    <div class="help-section">
+      <div class="help-title">הרגל פשוט</div>
+      <p>דבר אחד שאתה עושה כל יום. לוחצים "בוצע היום" כדי לסמן, והרצף נספר לפי כמה ימים רצופים סימנת.</p>
+    </div>
+    <div class="help-section">
+      <div class="help-title">☀️ שגרת בוקר</div>
+      <p>כמה שלבים בסדר קבוע (למשל: שתיית מים ← מתיחות ← קריאה). היום נחשב "בוצע" רק כשכל השלבים סומנו.</p>
+    </div>
+    <div class="help-section">
+      <div class="help-title">🏆 אתגר</div>
+      <p>מטרה עם התחלה וסוף — אתה קובע כמה ימים (למשל 30) וכותב למה אתה עושה את זה. הטבעת מראה כמה ימים כבר עשית מתוך הסך הכל.</p>
+    </div>
+    <div class="help-section">
+      <div class="help-title">📚 מאגר הרגלים</div>
+      <p>רשימת הרגלים מוכנים ונפוצים (שתיית מים, קריאה, הכרת תודה ועוד) — לחיצה על ＋ מוסיפה אותם ישר לרשימת ההרגלים שלך, בלי להקליד.</p>
+    </div>
+    <div class="help-section">
+      <div class="help-title">📤 שיתוף לוואטסאפ</div>
+      <p>יש שיתוף כללי (הכפתור הראשי למעלה) שמסכם הכל, ויש שיתוף לכל הרגל/אתגר בנפרד (📤 קטן על כל כרטיס) — שולח רק אותו, אפשר למשל למשפחה בלי שאר הפרטים.</p>
+    </div>
+    <div class="help-section">
+      <div class="help-title">↕️ סדר אישי</div>
+      <p>אפשר לגרור כל כרטיס (אחזו בסמל ⠿) כדי לסדר את ההרגלים או האתגרים לפי הסדר שהכי נוח לך — הסידור נשמר גם אחרי סגירת הדפדפן.</p>
+    </div>
+    <div class="help-section">
+      <div class="help-title">מניעת כפילויות</div>
+      <p>לא ניתן ליצור שני הרגלים או שני אתגרים עם אותו שם בדיוק — האפליקציה תזהיר אותך אם תנסה.</p>
+    </div>
+    <div class="help-section">
+      <div class="help-title">עריכה ומחיקה</div>
+      <p>לחיצה על ⋯ בפינת כל כרטיס פותחת עריכה, כולל אפשרות למחוק.</p>
+    </div>
+    <div class="modal-actions" style="justify-content:flex-end;">
+      <button class="btn btn-primary" id="closeHelpBtn">הבנתי</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="onboardOverlay">
+  <div class="modal onboard-modal">
+    <div class="onboard-logo">רצף</div>
+    <h3 style="margin-top:14px;">איך קוראים לך?</h3>
+    <p class="onboard-sub">כדי שהאפליקציה תדבר אליך אישית.</p>
+    <div class="field"><input type="text" id="onboardName" placeholder="השם שלך" maxlength="30"></div>
+    <div class="modal-actions" style="justify-content:flex-end;">
+      <button class="btn btn-primary" id="onboardSave">המשך</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <h3 id="modalTitle">הרגל חדש</h3>
+    <input type="hidden" id="editId">
+    <div class="field">
+      <label id="nameLabel">שם ההרגל</label>
+      <input type="text" id="fName" placeholder="למשל: קריאה, או שגרת בוקר">
+    </div>
+    <div class="field" id="typeField">
+      <label>סוג</label>
+      <div class="type-select" id="typeSelect">
+        <button type="button" class="type-opt" data-type="simple">הרגל פשוט</button>
+        <button type="button" class="type-opt" data-type="routine">☀️ שגרת בוקר</button>
+      </div>
+    </div>
+    <div class="field" id="stepsField" style="display:none;">
+      <label>שלבים (בסדר ביצוע)</label>
+      <div id="stepsList"></div>
+      <button type="button" class="add-step-btn" id="addStepBtn">＋ הוסף שלב</button>
+    </div>
+    <div class="field" id="challengeField" style="display:none;">
+      <label>למה אתה עושה את האתגר הזה?</label>
+      <input type="text" id="fReason" placeholder="למשל: לשפר סיבולת לפני עונת המשחקים">
+      <label style="margin-top:12px;">משך (בימים)</label>
+      <input type="number" id="fDuration" min="1" max="365" placeholder="למשל: 30">
+    </div>
+    <div class="field">
+      <label>צבע</label>
+      <div class="color-select" id="colorSelect"></div>
+    </div>
+    <div class="modal-actions">
+      <div><button class="btn btn-delete" id="deleteBtn" style="display:none;">מחיקה</button></div>
+      <div style="display:flex; gap:8px;">
+        <button class="btn btn-ghost" id="cancelBtn">ביטול</button>
+        <button class="btn btn-primary" id="saveBtn">שמירה</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+"use strict";
+
+var COLORS = ['#6FA0E0','#5FC08A','#AB9AF0','#4FC4C4','#E0A85F','#E07F9A'];
+
+// ---------- Date helpers ----------
+function fmt(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function addDays(d,n){ var nd=new Date(d); nd.setDate(nd.getDate()+n); return nd; }
+function today0(){ var t=new Date(); t.setHours(0,0,0,0); return t; }
+var DOW = ['א','ב','ג','ד','ה','ו','ש'];
+var MONTHS = ['ינואר','פברואר','מרץ','אפריל','מאי','יוני','יולי','אוגוסט','ספטמבר','אוקטובר','נובמבר','דצמבר'];
+
+// ---------- State ----------
+var habits = []; // {id, name, color, checkins: {dateStr:true}}
+var userName = '';
+
+function persist(){
+  try{ localStorage.setItem('retzef_habits', JSON.stringify(habits)); }catch(e){}
+  try{
+    if (window.storage && typeof window.storage.set === 'function'){
+      window.storage.set('retzef_habits', JSON.stringify(habits), false).catch(function(){});
+    }
+  }catch(e){}
+}
+function persistName(){
+  try{ localStorage.setItem('retzef_username', userName); }catch(e){}
+  try{
+    if (window.storage && typeof window.storage.set === 'function'){
+      window.storage.set('retzef_username', userName, false).catch(function(){});
+    }
+  }catch(e){}
+}
+function initStorage(cb){
+  try{ var raw = localStorage.getItem('retzef_habits'); habits = raw ? JSON.parse(raw) : []; }catch(e){ habits = []; }
+  try{ userName = localStorage.getItem('retzef_username') || ''; }catch(e){}
+  try{
+    if (window.storage && typeof window.storage.get === 'function'){
+      Promise.all([
+        window.storage.get('retzef_habits', false).catch(function(){ return null; }),
+        window.storage.get('retzef_username', false).catch(function(){ return null; })
+      ]).then(function(r){
+        if (r[0] && r[0].value){ try{ habits = JSON.parse(r[0].value); }catch(e){} }
+        if (r[1] && r[1].value){ userName = r[1].value; }
+        cb();
+      });
+      return;
+    }
+  }catch(e){}
+  cb();
+}
+
+function isDayDone(habit, dateKey){
+  if (habit.type === 'routine'){
+    var done = habit.checkins[dateKey];
+    return !!done && Array.isArray(done) && habit.steps.length>0 && done.length >= habit.steps.length;
+  }
+  return !!habit.checkins[dateKey];
+}
+function calcStreak(habit){
+  var streak = 0;
+  var d = today0();
+  if (!isDayDone(habit, fmt(d))) d = addDays(d,-1);
+  while (isDayDone(habit, fmt(d))){ streak++; d = addDays(d,-1); }
+  return streak;
+}
+function challengeProgress(habit){
+  var count = 0;
+  Object.keys(habit.checkins).forEach(function(k){ if (habit.checkins[k]) count++; });
+  var duration = habit.duration || 1;
+  return { count: count, duration: duration, pct: Math.min(count/duration, 1), complete: count >= duration };
+}
+function weekPattern(habit){
+  var out = [];
+  for (var i=6;i>=0;i--){ out.push(isDayDone(habit, fmt(addDays(today0(), -i)))); }
+  return out;
+}
+
+function escapeHtml(s){
+  return String(s||'').replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; });
+}
+
+function animateNumber(el, target, suffix){
+  var duration=700, startTime=null;
+  function step(ts){
+    if(!startTime) startTime=ts;
+    var p = Math.min((ts-startTime)/duration,1);
+    var eased = 1-Math.pow(1-p,3);
+    el.textContent = Math.round(target*eased) + (suffix||'');
+    if(p<1) requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+
+// ---------- Render ----------
+function renderHero(){
+  var hour = new Date().getHours();
+  var greeting = hour<5?'לילה טוב':hour<12?'בוקר טוב':hour<18?'צהריים טובים':'ערב טוב';
+  var today = today0();
+  var hero = document.getElementById('hero');
+  hero.innerHTML =
+    '<div class="hero-eyebrow">רצף · מעקב הרגלים</div>'+
+    '<div class="hero-title">'+greeting+', <span class="accent" id="nameClick">'+escapeHtml(userName||'חבר')+'</span></div>'+
+    '<div class="hero-date">'+DOW[today.getDay()]+', '+today.getDate()+' ב'+MONTHS[today.getMonth()]+' '+today.getFullYear()+'</div>';
+  document.getElementById('nameClick').addEventListener('click', function(){
+    document.getElementById('onboardName').value = userName;
+    document.getElementById('onboardOverlay').classList.add('show');
+    setTimeout(function(){ document.getElementById('onboardName').focus(); }, 50);
+  });
+}
+
+function renderStats(animate){
+  var row = document.getElementById('statRow');
+  var total = habits.length;
+  var bestStreak = habits.reduce(function(m,h){ return Math.max(m, calcStreak(h)); }, 0);
+  var todayKey = fmt(today0());
+  var doneToday = habits.filter(function(h){ return isDayDone(h, todayKey); }).length;
+
+  if (animate){
+    row.innerHTML =
+      '<div class="stat-card"><div class="stat-num" data-t="'+total+'">0</div><div class="stat-label">הרגלים פעילים</div></div>'+
+      '<div class="stat-card"><div class="stat-num" data-t="'+bestStreak+'">0</div><div class="stat-label">הרצף הכי ארוך</div></div>'+
+      '<div class="stat-card"><div class="stat-num" data-t="'+doneToday+'">0</div><div class="stat-label">בוצעו היום</div></div>';
+    requestAnimationFrame(function(){
+      requestAnimationFrame(function(){
+        row.querySelectorAll('.stat-num').forEach(function(el){
+          animateNumber(el, parseInt(el.getAttribute('data-t'),10)||0, '');
+        });
+      });
+    });
+  } else {
+    row.innerHTML =
+      '<div class="stat-card"><div class="stat-num">'+total+'</div><div class="stat-label">הרגלים פעילים</div></div>'+
+      '<div class="stat-card"><div class="stat-num">'+bestStreak+'</div><div class="stat-label">הרצף הכי ארוך</div></div>'+
+      '<div class="stat-card"><div class="stat-num">'+doneToday+'</div><div class="stat-label">בוצעו היום</div></div>';
+  }
+}
+
+function buildHabitCard(h, circumference, todayKey){
+  var streak = calcStreak(h);
+  var week = weekPattern(h);
+  var weekDone = week.filter(Boolean).length;
+  var pct = weekDone/7;
+  var isRoutine = h.type === 'routine';
+  var isChallenge = h.type === 'challenge';
+  var doneSteps = isRoutine ? (h.checkins[todayKey] || []) : null;
+  var checkedToday = isDayDone(h, todayKey);
+  var cp = isChallenge ? challengeProgress(h) : null;
+  if (isChallenge) pct = cp.pct;
+
+  var actionHtml;
+  if (isRoutine){
+    actionHtml = '<div class="routine-steps">' + h.steps.map(function(s, idx){
+      var on = doneSteps.indexOf(s.id) !== -1;
+      return '<button class="step-row'+(on?' done':'')+'" data-step="'+h.id+'|'+s.id+'">'+
+        '<span class="step-check">'+(on?'✓':(idx+1))+'</span>'+
+        '<span class="step-text">'+escapeHtml(s.text)+'</span>'+
+      '</button>';
+    }).join('') + '</div>';
+  } else if (isChallenge && cp.complete){
+    actionHtml = '<div class="challenge-done">🎉 האתגר הושלם!</div>';
+  } else {
+    actionHtml = '<button class="habit-check'+(checkedToday?' checked':'')+'" data-toggle="'+h.id+'">'+(checkedToday?'✓ בוצע היום':'סמן שבוצע היום')+'</button>';
+  }
+
+  var reasonHtml = (isChallenge && h.reason) ? '<div class="habit-reason">'+escapeHtml(h.reason)+'</div>' : '';
+  var ringLabel = isChallenge
+    ? '<span class="habit-streak-num" data-t="'+cp.count+'">0</span><span class="habit-streak-cap">מתוך '+cp.duration+'</span>'
+    : '<span class="habit-streak-num" data-t="'+streak+'">0</span><span class="habit-streak-cap">רצף</span>';
+
+  var card = document.createElement('div');
+  card.className = 'habit-card';
+  card.setAttribute('draggable', 'true');
+  card.setAttribute('data-card-id', h.id);
+  card.innerHTML =
+    '<div class="habit-top">'+
+      '<div class="habit-name"><span class="drag-handle" title="גרור לסידור מחדש">⠿</span><span class="habit-dot" style="background:'+h.color+'"></span>'+escapeHtml(h.name)+'</div>'+
+      '<div class="habit-top-btns">'+
+        '<button class="habit-edit" data-share="'+h.id+'" title="שתף הרגל זה לוואטסאפ">📤</button>'+
+        '<button class="habit-edit" data-edit="'+h.id+'">⋯</button>'+
+      '</div>'+
+    '</div>'+
+    reasonHtml+
+    '<div class="habit-mid">'+
+      '<div class="habit-ring-wrap">'+
+        '<svg class="habit-ring-svg" width="76" height="76" viewBox="0 0 76 76">'+
+          '<circle class="habit-ring-bg" cx="38" cy="38" r="30"></circle>'+
+          '<circle class="habit-ring-fg" cx="38" cy="38" r="30" stroke="'+h.color+'" stroke-dasharray="0 '+circumference+'" data-target="'+(pct*circumference)+'"></circle>'+
+        '</svg>'+
+        '<div class="habit-ring-label">'+ringLabel+'</div>'+
+      '</div>'+
+      '<div class="habit-week">'+
+        week.map(function(done){ return '<div class="week-dot'+(done?' done':'')+'" '+(done?'style="background:'+h.color+'"':'')+'></div>'; }).join('')+
+      '</div>'+
+    '</div>'+
+    actionHtml;
+  return card;
+}
+
+function orderKey(h){
+  if (typeof h.order === 'number') return h.order;
+  var n = parseInt(String(h.id).slice(1), 10);
+  return isNaN(n) ? 0 : n;
+}
+
+var draggedCardId = null;
+function wireDragAndDrop(gridEl){
+  var cards = gridEl.querySelectorAll('.habit-card[data-card-id]');
+  cards.forEach(function(card){
+    card.addEventListener('dragstart', function(){
+      draggedCardId = card.getAttribute('data-card-id');
+      card.classList.add('dragging');
+    });
+    card.addEventListener('dragend', function(){
+      card.classList.remove('dragging');
+      draggedCardId = null;
+    });
+    card.addEventListener('dragover', function(e){
+      e.preventDefault();
+      card.classList.add('drag-over');
+    });
+    card.addEventListener('dragleave', function(){
+      card.classList.remove('drag-over');
+    });
+    card.addEventListener('drop', function(e){
+      e.preventDefault();
+      card.classList.remove('drag-over');
+      var targetId = card.getAttribute('data-card-id');
+      if (!draggedCardId || draggedCardId === targetId) return;
+      reorderHabits(draggedCardId, targetId);
+    });
+  });
+}
+
+function reorderHabits(draggedId, targetId){
+  var dragged = habits.filter(function(h){ return h.id===draggedId; })[0];
+  var target = habits.filter(function(h){ return h.id===targetId; })[0];
+  if (!dragged || !target) return;
+  var draggedIsChallenge = dragged.type === 'challenge';
+  var targetIsChallenge = target.type === 'challenge';
+  if (draggedIsChallenge !== targetIsChallenge) return;
+  var group = habits.filter(function(h){ return (h.type==='challenge')===targetIsChallenge; })
+                     .sort(function(a,b){ return orderKey(a)-orderKey(b); });
+  group = group.filter(function(h){ return h.id !== draggedId; });
+  var targetIdx = group.findIndex(function(h){ return h.id===targetId; });
+  group.splice(targetIdx, 0, dragged);
+  group.forEach(function(h, idx){ h.order = idx * 10; });
+  persist();
+  renderAll(false);
+}
+
+function renderHabits(animate){
+  var habitsGrid = document.getElementById('habitsGrid');
+  var challengesGrid = document.getElementById('challengesGrid');
+  habitsGrid.innerHTML = '';
+  challengesGrid.innerHTML = '';
+
+  var circumference = 2*Math.PI*30;
+  var todayKey = fmt(today0());
+
+  var regular = habits.filter(function(h){ return h.type !== 'challenge'; }).sort(function(a,b){ return orderKey(a)-orderKey(b); });
+  var challenges = habits.filter(function(h){ return h.type === 'challenge'; }).sort(function(a,b){ return orderKey(a)-orderKey(b); });
+
+  if (regular.length === 0){
+    habitsGrid.innerHTML = '<div class="empty-state">עוד אין הרגלים. לחץ על "הרגל חדש" כדי להתחיל.</div>';
+  } else {
+    regular.forEach(function(h){ habitsGrid.appendChild(buildHabitCard(h, circumference, todayKey)); });
+  }
+
+  if (challenges.length === 0){
+    challengesGrid.innerHTML = '<div class="empty-state">עוד אין אתגרים. לחץ על "אתגר חדש" כדי להתחיל.</div>';
+  } else {
+    challenges.forEach(function(h){ challengesGrid.appendChild(buildHabitCard(h, circumference, todayKey)); });
+  }
+
+  wireDragAndDrop(habitsGrid);
+  wireDragAndDrop(challengesGrid);
+
+  var allCards = document.querySelectorAll('#habitsGrid [data-toggle], #challengesGrid [data-toggle]');
+  allCards.forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var id = this.getAttribute('data-toggle');
+      var h = habits.filter(function(x){ return x.id===id; })[0];
+      if (!h) return;
+      if (h.checkins[todayKey]) delete h.checkins[todayKey];
+      else h.checkins[todayKey] = true;
+      persist();
+      renderAll();
+    });
+  });
+  document.querySelectorAll('#habitsGrid [data-step], #challengesGrid [data-step]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var parts = this.getAttribute('data-step').split('|');
+      var h = habits.filter(function(x){ return x.id===parts[0]; })[0];
+      if (!h) return;
+      var stepId = parts[1];
+      var list = h.checkins[todayKey] || [];
+      var pos = list.indexOf(stepId);
+      if (pos === -1) list.push(stepId); else list.splice(pos,1);
+      h.checkins[todayKey] = list;
+      persist();
+      renderAll();
+    });
+  });
+  document.querySelectorAll('#habitsGrid [data-edit], #challengesGrid [data-edit]').forEach(function(btn){
+    btn.addEventListener('click', function(){ openEdit(this.getAttribute('data-edit')); });
+  });
+  document.querySelectorAll('#habitsGrid [data-share], #challengesGrid [data-share]').forEach(function(btn){
+    btn.addEventListener('click', function(){ shareSingleHabit(this.getAttribute('data-share')); });
+  });
+
+  requestAnimationFrame(function(){
+    requestAnimationFrame(function(){
+      document.querySelectorAll('#habitsGrid .habit-ring-fg, #challengesGrid .habit-ring-fg').forEach(function(el){
+        el.setAttribute('stroke-dasharray', el.getAttribute('data-target')+' '+circumference);
+      });
+      document.querySelectorAll('#habitsGrid .habit-streak-num, #challengesGrid .habit-streak-num').forEach(function(el){
+        var t = parseInt(el.getAttribute('data-t'),10)||0;
+        if (animate) animateNumber(el, t, '');
+        else el.textContent = t;
+      });
+    });
+  });
+}
+
+function renderAll(animate){
+  if (animate === undefined) animate = false;
+  renderHero();
+  renderStats(animate);
+  renderHabits(animate);
+}
+
+// ---------- Modal (add/edit habit) ----------
+var overlay = document.getElementById('overlay');
+var selectedColor = COLORS[0];
+var selectedType = 'simple';
+var editSteps = []; // [{id, text}] while editing a routine
+
+function renderColorSelect(){
+  var el = document.getElementById('colorSelect');
+  el.innerHTML = '';
+  COLORS.forEach(function(c){
+    var opt = document.createElement('div');
+    opt.className = 'color-opt'+(c===selectedColor?' selected':'');
+    opt.style.background = c;
+    opt.addEventListener('click', function(){ selectedColor=c; renderColorSelect(); });
+    el.appendChild(opt);
+  });
+}
+
+function renderTypeSelect(){
+  document.querySelectorAll('.type-opt').forEach(function(btn){
+    btn.classList.toggle('selected', btn.getAttribute('data-type')===selectedType);
+  });
+  document.getElementById('stepsField').style.display = selectedType==='routine' ? 'block' : 'none';
+  document.getElementById('challengeField').style.display = selectedType==='challenge' ? 'block' : 'none';
+  document.getElementById('typeField').style.display = selectedType==='challenge' ? 'none' : 'block';
+  var label = selectedType==='challenge' ? 'שם האתגר' : selectedType==='routine' ? 'שם השגרה' : 'שם ההרגל';
+  document.getElementById('nameLabel').textContent = label;
+  document.getElementById('fName').placeholder = selectedType==='challenge' ? 'למשל: 30 יום בלי סוכר' : selectedType==='routine' ? 'למשל: שגרת בוקר' : 'למשל: קריאה';
+}
+document.querySelectorAll('.type-opt').forEach(function(btn){
+  btn.addEventListener('click', function(){
+    selectedType = this.getAttribute('data-type');
+    if (selectedType==='routine' && editSteps.length===0){ editSteps=[{id:'s'+Date.now(),text:''}]; renderStepsList(); }
+    renderTypeSelect();
+  });
+});
+
+function renderStepsList(){
+  var el = document.getElementById('stepsList');
+  el.innerHTML = '';
+  editSteps.forEach(function(s, idx){
+    var row = document.createElement('div');
+    row.className = 'step-edit-row';
+    var input = document.createElement('input');
+    input.type = 'text';
+    input.placeholder = 'שלב '+(idx+1)+' (למשל: שתיית 2 כוסות מים)';
+    input.value = s.text;
+    input.addEventListener('input', function(){ s.text = this.value; });
+    var rm = document.createElement('button');
+    rm.type = 'button'; rm.className = 'step-remove'; rm.textContent = '✕';
+    rm.addEventListener('click', function(){
+      editSteps = editSteps.filter(function(x){ return x.id!==s.id; });
+      renderStepsList();
+    });
+    row.appendChild(input); row.appendChild(rm);
+    el.appendChild(row);
+  });
+}
+document.getElementById('addStepBtn').addEventListener('click', function(){
+  editSteps.push({id:'s'+Date.now()+Math.random().toString(36).slice(2,5), text:''});
+  renderStepsList();
+});
+
+function openNewHabit(){
+  document.getElementById('modalTitle').textContent = 'הרגל חדש';
+  document.getElementById('editId').value = '';
+  document.getElementById('fName').value = '';
+  document.getElementById('fReason').value = '';
+  document.getElementById('fDuration').value = '';
+  selectedColor = COLORS[habits.length % COLORS.length];
+  selectedType = 'simple';
+  editSteps = [];
+  renderColorSelect();
+  renderTypeSelect();
+  renderStepsList();
+  document.getElementById('deleteBtn').style.display = 'none';
+  overlay.classList.add('show');
+  setTimeout(function(){ document.getElementById('fName').focus(); }, 60);
+}
+function openNewChallenge(){
+  document.getElementById('modalTitle').textContent = 'אתגר חדש';
+  document.getElementById('editId').value = '';
+  document.getElementById('fName').value = '';
+  document.getElementById('fReason').value = '';
+  document.getElementById('fDuration').value = '';
+  selectedColor = COLORS[habits.length % COLORS.length];
+  selectedType = 'challenge';
+  editSteps = [];
+  renderColorSelect();
+  renderTypeSelect();
+  renderStepsList();
+  document.getElementById('deleteBtn').style.display = 'none';
+  overlay.classList.add('show');
+  setTimeout(function(){ document.getElementById('fName').focus(); }, 60);
+}
+function openEdit(id){
+  var h = habits.filter(function(x){ return x.id===id; })[0];
+  if (!h) return;
+  document.getElementById('modalTitle').textContent = 'עריכה';
+  document.getElementById('editId').value = h.id;
+  document.getElementById('fName').value = h.name;
+  document.getElementById('fReason').value = h.reason || '';
+  document.getElementById('fDuration').value = h.duration || '';
+  selectedColor = h.color;
+  selectedType = h.type || 'simple';
+  editSteps = h.type==='routine' ? h.steps.map(function(s){ return {id:s.id, text:s.text}; }) : [];
+  renderColorSelect();
+  renderTypeSelect();
+  renderStepsList();
+  document.getElementById('deleteBtn').style.display = 'inline-block';
+  overlay.classList.add('show');
+}
+function closeModal(){ overlay.classList.remove('show'); }
+
+document.getElementById('addHabitBtn').addEventListener('click', openNewHabit);
+document.getElementById('addChallengeBtn').addEventListener('click', openNewChallenge);
+document.getElementById('cancelBtn').addEventListener('click', closeModal);
+overlay.addEventListener('click', function(e){ if (e.target===overlay) closeModal(); });
+
+document.getElementById('saveBtn').addEventListener('click', function(){
+  var name = document.getElementById('fName').value.trim();
+  if (!name){ document.getElementById('fName').focus(); return; }
+  var cleanSteps = editSteps.map(function(s){ return {id:s.id, text:s.text.trim()}; }).filter(function(s){ return s.text; });
+  if (selectedType==='routine' && cleanSteps.length===0){
+    alert('הוסף לפחות שלב אחד לשגרה');
+    return;
+  }
+  var reason = document.getElementById('fReason').value.trim();
+  var duration = parseInt(document.getElementById('fDuration').value, 10);
+  if (selectedType==='challenge' && (!duration || duration<1)){
+    document.getElementById('fDuration').focus();
+    return;
+  }
+  var id = document.getElementById('editId').value;
+  var isDuplicate = habits.some(function(x){
+    return x.id!==id && x.name===name && (x.type==='challenge')===(selectedType==='challenge');
+  });
+  if (isDuplicate){
+    alert(selectedType==='challenge' ? 'כבר יש לך אתגר בשם הזה' : 'כבר יש לך הרגל בשם הזה');
+    return;
+  }
+  if (id){
+    var h = habits.filter(function(x){ return x.id===id; })[0];
+    if (h){
+      h.name=name; h.color=selectedColor; h.type=selectedType;
+      if (selectedType==='routine'){ h.steps = cleanSteps; delete h.reason; delete h.duration; }
+      else if (selectedType==='challenge'){ h.reason = reason; h.duration = duration; delete h.steps; }
+      else { delete h.steps; delete h.reason; delete h.duration; }
+    }
+  } else {
+    var newHabit = { id:'h'+Date.now()+Math.random().toString(36).slice(2,7), name:name, color:selectedColor, type:selectedType, checkins:{} };
+    if (selectedType==='routine') newHabit.steps = cleanSteps;
+    else if (selectedType==='challenge'){ newHabit.reason = reason; newHabit.duration = duration; }
+    habits.push(newHabit);
+  }
+  persist();
+  closeModal();
+  renderAll(true);
+});
+document.getElementById('deleteBtn').addEventListener('click', function(){
+  var id = document.getElementById('editId').value;
+  habits = habits.filter(function(x){ return x.id!==id; });
+  persist();
+  closeModal();
+  renderAll(true);
+});
+
+// ---------- Onboarding ----------
+function maybeShowOnboarding(){
+  if (userName && userName.trim()){ document.getElementById('onboardOverlay').classList.remove('show'); return; }
+  document.getElementById('onboardOverlay').classList.add('show');
+  setTimeout(function(){ document.getElementById('onboardName').focus(); }, 60);
+}
+document.getElementById('onboardSave').addEventListener('click', function(){
+  var val = document.getElementById('onboardName').value.trim();
+  if (!val){ document.getElementById('onboardName').focus(); return; }
+  userName = val;
+  persistName();
+  document.getElementById('onboardOverlay').classList.remove('show');
+  renderAll(true);
+});
+document.getElementById('onboardName').addEventListener('keydown', function(e){
+  if (e.key==='Enter') document.getElementById('onboardSave').click();
+});
+
+// ---------- Habit Library ----------
+var HABIT_LIBRARY = [
+  { category: 'בריאות הגוף', items: [
+    '30 דקות פעילות גופנית','מתיחות בוקר','הליכה בחוץ','שתיית 8 כוסות מים',
+    'תרגילי נשימה','יציבה טובה מול המחשב','הפסקות תזוזה כל שעה','חימום לפני אימון',
+    'מתיחות אחרי אימון','צחצוח שיניים פעמיים ביום','מקלחת בבוקר','טיפוח עור פנים'
+  ]},
+  { category: 'תזונה', items: [
+    'ארוחת בוקר מלאה','פרי אחד ביום','ירקות בכל ארוחה','הפחתת משקאות ממותקים',
+    'אכילה איטית ובתשומת לב','הכנת ארוחה בעצמי','שתיית מים לפני ארוחה',
+    'הכנת ארוחת צהריים לבית הספר מראש'
+  ]},
+  { category: 'שינה ומנוחה', items: [
+    'שינה לפני 23:00','ללא מסך שעה לפני השינה','שגרת ערב קבועה','השכמה באותה שעה כל יום',
+    'חדר שינה חשוך ושקט','הימנעות מקפאין אחרי הצהריים','נמנום קצר של 20 דקות'
+  ]},
+  { category: 'בריאות נפשית ורגשית', items: [
+    '3 דברים טובים שקרו היום','הכרת תודה יומית','5 דקות מדיטציה','כתיבה ביומן',
+    'שיחה עם חבר קרוב','זמן לבד ושקט','הבעת רגשות במקום להדחיק','חיוך למישהו זר',
+    'הפסקה מהמסך כשמרגישים לחוצים','תרגול חמלה עצמית'
+  ]},
+  { category: 'למידה והתפתחות', items: [
+    'קריאה 20 דקות','לימוד מילה חדשה בשפה זרה','צפייה בסרטון לימודי','תרגול כלי נגינה',
+    'פתרון חידה או תשבץ','סיכום מה שלמדתי היום','קריאת חדשות','האזנה לפודקאסט מעניין',
+    'תרגול כתיבה יצירתית'
+  ]},
+  { category: 'פרודוקטיביות וארגון', items: [
+    'תכנון היום למחר','סידור התיק לבית הספר','רשימת מטלות יומית','ניקוי שולחן העבודה',
+    'הכנת בגדים ללילה הבא','מעקב אחרי זמן מסך','השלמת שיעורי בית לפני משחק','סידור החדר',
+    'תיוק מסמכים חשובים','כתיבת 3 מטרות לשבוע','בדיקת יומן/לוח זמנים'
+  ]},
+  { category: 'מסכים וטכנולוגיה', items: [
+    'שעה ללא מסך ביום','כיבוי התראות לא חשובות','זמן קבוע ליציאה מהרשתות החברתיות',
+    'מצב טיסה בזמן לימוד','גיבוי תמונות וקבצים','ניקוי אפליקציות לא בשימוש'
+  ]},
+  { category: 'חברים ומשפחה', items: [
+    'שיחה עם ההורים על היום שלי','עזרה במטלות בית','יצירת קשר עם חבר ותיק',
+    'זמן איכות עם המשפחה','הבעת תודה למישהו','הצעת עזרה למישהו','פעילות משותפת עם אח/אחות',
+    'שיחה עם סבא/סבתא','מכתב תודה למישהו'
+  ]},
+  { category: 'ספורט ואימונים', items: [
+    'אימון הוקי','תרגילי כוח','ריצה קלה','תרגילי זריזות','שיפור טכניקת החלקה',
+    'צפייה בסרטון אימון מקצועי','מתיחות גמישות','שתיית מים לפני אימון',
+    'מעקב אחרי שעות שינה לפני משחק','ניתוח המשחק האחרון שלי'
+  ]},
+  { category: 'כסף וחיסכון', items: [
+    'רישום הוצאות יומי','חיסכון קבוע','בדיקת יתרה בחשבון','הימנעות מקנייה מיותרת',
+    'תכנון תקציב שבועי','לימוד נושא פיננסי חדש','השוואת מחירים לפני קנייה'
+  ]},
+  { category: 'בית וסביבה', items: [
+    'סידור המיטה בבוקר','מיחזור','השקיית צמחים','ניקיון קטן יומי','איוורור החדר',
+    'כיבוי אורות שלא בשימוש'
+  ]},
+  { category: 'הכרת תודה ורוגע', items: [
+    'הרהור שקט יומי','רישום דבר אחד שאני אסיר תודה עליו','חיבור לטבע','זמן שקט לבד',
+    'מחשבה חיובית לפני השינה'
+  ]}
+];
+function renderLibrary(){
+  var el = document.getElementById('libraryList');
+  el.innerHTML = '';
+  HABIT_LIBRARY.forEach(function(group){
+    var head = document.createElement('div');
+    head.className = 'library-cat';
+    head.textContent = group.category;
+    el.appendChild(head);
+    group.items.forEach(function(name){
+      var already = habits.some(function(h){ return h.type!=='challenge' && h.name===name; });
+      var row = document.createElement('div');
+      row.className = 'library-item';
+      row.innerHTML = '<span>'+escapeHtml(name)+'</span><button class="library-add'+(already?' added':'')+'">'+(already?'✓':'＋')+'</button>';
+      var btn = row.querySelector('.library-add');
+      btn.addEventListener('click', function(){
+        if (btn.classList.contains('added')) return;
+        habits.push({ id:'h'+Date.now()+Math.random().toString(36).slice(2,7), name:name, color:COLORS[habits.length % COLORS.length], type:'simple', checkins:{} });
+        persist();
+        btn.classList.add('added');
+        btn.textContent = '✓';
+        renderAll(true);
+      });
+      el.appendChild(row);
+    });
+  });
+}
+document.getElementById('openLibraryBtn').addEventListener('click', function(){
+  renderLibrary();
+  document.getElementById('libraryOverlay').classList.add('show');
+});
+document.getElementById('closeLibraryBtn').addEventListener('click', function(){
+  document.getElementById('libraryOverlay').classList.remove('show');
+});
+document.getElementById('libraryOverlay').addEventListener('click', function(e){
+  if (e.target === this) this.classList.remove('show');
+});
+
+// ---------- Share to WhatsApp ----------
+function shareSingleHabit(id){
+  var h = habits.filter(function(x){ return x.id===id; })[0];
+  if (!h) return;
+  var lines;
+  if (h.type === 'challenge'){
+    var cp = challengeProgress(h);
+    lines = ['🏆 האתגר שלי: '+h.name, ''];
+    if (h.reason) lines.push('הסיבה: '+h.reason);
+    lines.push(cp.count+' מתוך '+cp.duration+' ימים'+(cp.complete?' ✅ הושלם!':''));
+  } else {
+    var s = calcStreak(h);
+    lines = ['🔥 ההרגל שלי: '+h.name, '', 'רצף נוכחי: '+s+' ימים'];
+  }
+  var text = encodeURIComponent(lines.join('\n'));
+  window.open('https://wa.me/?text='+text, '_blank');
+}
+document.getElementById('shareBtn').addEventListener('click', function(){
+  var lines = ['📊 המצב שלי ב-רצף:', ''];
+  var regular = habits.filter(function(h){ return h.type!=='challenge'; });
+  var challenges = habits.filter(function(h){ return h.type==='challenge'; });
+
+  if (regular.length){
+    lines.push('🔥 הרגלים ושגרות:');
+    regular.forEach(function(h){
+      var s = calcStreak(h);
+      lines.push('• '+h.name+': '+s+' ימים רצף');
+    });
+    lines.push('');
+  }
+  if (challenges.length){
+    lines.push('🏆 אתגרים:');
+    challenges.forEach(function(h){
+      var cp = challengeProgress(h);
+      lines.push('• '+h.name+': '+cp.count+'/'+cp.duration+' ימים'+(cp.complete?' ✅ הושלם!':''));
+    });
+    lines.push('');
+  }
+  if (!regular.length && !challenges.length){
+    lines.push('עדיין אין לי הרגלים או אתגרים פעילים.');
+  } else {
+    lines.push('מי מצטרף? 💪');
+  }
+  var text = encodeURIComponent(lines.join('\n'));
+  window.open('https://wa.me/?text='+text, '_blank');
+});
+
+// ---------- Settings / Help ----------
+document.getElementById('settingsBtn').addEventListener('click', function(){
+  document.getElementById('helpOverlay').classList.add('show');
+});
+document.getElementById('closeHelpBtn').addEventListener('click', function(){
+  document.getElementById('helpOverlay').classList.remove('show');
+});
+document.getElementById('helpOverlay').addEventListener('click', function(e){
+  if (e.target === this) this.classList.remove('show');
+});
+
+initStorage(function(){
+  renderAll(true);
+  maybeShowOnboarding();
+});
+
+})();
+</script>
+</body>
+</html>
